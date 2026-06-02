@@ -1,7 +1,7 @@
 from django.contrib.auth.forms import AuthenticationForm
 from django import forms
-from .models import User
-from .models import Product, Order
+from django.forms import inlineformset_factory
+from .models import User, Product, Order, OrderItem
 
 
 class CustomLoginForm(AuthenticationForm):
@@ -39,3 +39,15 @@ class OrderForm(forms.ModelForm):
             "pickup_code",
             "status",
         ]
+        widgets = {
+            "delivery_date": forms.DateTimeInput(attrs={"type": "datetime-local"}),
+        }
+
+
+OrderItemFormSet = inlineformset_factory(
+    Order,
+    OrderItem,
+    fields=("product", "count"),
+    extra=1,
+    can_delete=True,
+)

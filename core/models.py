@@ -37,7 +37,10 @@ class Product(models.Model):
     discount = models.DecimalField(max_digits=5, decimal_places=2, default=0)
     quantity = models.IntegerField(default=0)
     description = models.TextField()
-    photo = models.ImageField(upload_to="products/", null=True, blank=True)
+    photo = models.ImageField(upload_to="media/products/", null=True, blank=True)
+
+    def __str__(self):
+        return self.name
 
     def save(self, *args, **kwargs):
         try:

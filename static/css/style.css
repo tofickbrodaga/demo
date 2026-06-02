@@ -1,7 +1,9 @@
 body {
-  font-family: "Times New Roman", serif;
+  font-family: Arial, sans-serif;
+  background-color: #ffffff;
+  color: #000000;
   margin: 0;
-  background-color: #f4f4f4;
+  padding: 20px;
 }
 
 .site-header {
@@ -10,10 +12,11 @@ body {
   align-items: center;
   background-color: #7fff00;
   padding: 12px 18px;
+  margin: -20px -20px 20px -20px;
 }
 
 .header-left {
-  font-size: xx-large;
+  font-size: x-large;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -26,8 +29,7 @@ body {
 
 .container {
   max-width: 1200px;
-  margin: 20px auto;
-  padding: 0 12px;
+  margin: 0 auto;
 }
 
 .panel {
@@ -49,8 +51,10 @@ body {
   flex-wrap: wrap;
 }
 
-.actions-right {
-  margin-left: auto;
+.filters-actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 12px;
 }
 
 .actions-row {
@@ -61,19 +65,22 @@ body {
 
 .btn {
   display: inline-block;
-  padding: 6px 10px;
-  border: 1px solid #000;
-  background-color: #2e8b57;
-  color: #fff;
+  background-color: #00fa9a;
+  border: none;
+  padding: 8px 16px;
+  cursor: pointer;
+  color: #000000;
   text-decoration: none;
+  font-family: Arial, sans-serif;
 }
 
 .secondary-btn {
-  background-color: #555;
+  background-color: #7fff00;
 }
 
 .danger-btn {
   background-color: #b30000;
+  color: #ffffff;
 }
 
 .error-box {
@@ -82,49 +89,71 @@ body {
   background-color: #ffecec;
   padding: 8px;
   margin-bottom: 10px;
+  font-family: Arial, sans-serif;
 }
 
-.product-card {
-  border: solid black 2px;
-  display: flex;
-  padding: 10px;
-  margin-bottom: 12px;
-  background-color: #ffffff;
+.product-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: Arial, sans-serif;
 }
 
-.product-card.sale {
-  background-color: #2e8b57;
+.product-table th,
+.product-table td {
+  border: 1px solid #000000;
+  padding: 8px;
+  text-align: left;
 }
 
-.product-card.out-of-stock {
-  background-color: #d3d3d3;
+.product-table th {
+  background-color: #7fff00;
 }
 
-.product-card .image {
-  width: 220px;
-  max-height: 220px;
-  object-fit: contain;
-  border: 2px gray solid;
+.product-table tr.discount-high {
+  background-color: #2e8b57 !important;
 }
 
-.product-card .details {
-  flex: 1;
-  border: solid black 1px;
-  margin: 0 10px;
-  padding: 5px;
-}
-
-.product-card .sale {
-  border: solid black 1px;
-  font-weight: bold;
-  font-size: x-large;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 90px;
+.product-table tr.out-of-stock {
+  background-color: #d3d3d3 !important;
 }
 
 .old-price {
   text-decoration: line-through;
   color: red;
+}
+
+.new-price {
+  color: #000000;
+  font-weight: bold;
+}
+
+.order-items-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+  font-family: Arial, sans-serif;
+}
+
+.order-items-table th,
+.order-items-table td {
+  border: 1px solid #000;
+  padding: 8px;
+  text-align: left;
+}
+
+.order-items-table th {
+  background-color: #7fff00;
+}
+
+.field-error {
+  color: #b30000;
+  font-size: 0.9rem;
+  font-family: Arial, sans-serif;
+}
+
+input,
+select,
+textarea,
+button {
+  font-family: Arial, sans-serif;
 }

@@ -4,10 +4,11 @@ from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.views import LoginView
 from django.db.models import Q
 from django.http import HttpResponseRedirect
+from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from .models import *
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
-from .forms import CustomLoginForm, OrderForm, ProductForm
+from .forms import CustomLoginForm, OrderForm, OrderItemFormSet, ProductForm
 
 # Create your views here.
 class UserLoginView(LoginView):
@@ -128,9 +129,24 @@ class OrderCreateView(LoginRequiredMixin, AdminOnlyMixin, CreateView):
     form_class = OrderForm
     success_url = reverse_lazy("order_list")
 
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        if self.request.POST:
+            context["formset"] = OrderItemFormSet(self.request.POST)
+        else:
+            context["formset"] = OrderItemFormSet()
+        return context
+
     def form_valid(self, form):
-        form.instance.user = self.request.user
-        return super().form_valid(form)
+        context = self.get_context_data()
+        formset = context["formset"]
+        if formset.is_valid():
+            form.instance.user = self.request.user
+            self.object = form.save()
+            formset.instance = self.object
+            formset.save()
+            return redirect(self.success_url)
+        return self.render_to_response(self.get_context_data(form=form))
 
 
 class OrderUpdateView(LoginRequiredMixin, AdminOnlyMixin, UpdateView):
@@ -138,6 +154,24 @@ class OrderUpdateView(LoginRequiredMixin, AdminOnlyMixin, UpdateView):
     template_name = "order_form.html"
     form_class = OrderForm
     success_url = reverse_lazy("order_list")
+
+    def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
+        context = super().get_context_data(**kwargs)
+        if self.request.POST:
+            context["formset"] = OrderItemFormSet(self.request.POST, instance=self.object)
+        else:
+            context["formset"] = OrderItemFormSet(instance=self.object)
+        return context
+
+    def form_valid(self, form):
+        context = self.get_context_data()
+        formset = context["formset"]
+        if formset.is_valid():
+            self.object = form.save()
+            formset.instance = self.object
+            formset.save()
+            return redirect(self.success_url)
+        return self.render_to_response(self.get_context_data(form=form))
 
 
 class OrderDeleteView(LoginRequiredMixin, AdminOnlyMixin, DeleteView):

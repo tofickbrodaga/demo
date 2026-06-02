@@ -5,87 +5,74 @@
 {% block h1 %}Каталог товаров{% endblock %}
 
 {% block content %}
-<div>
-    <form method="get" class="filters-row">
-        <div>
-            <label>Поиск:</label><br>
-            <input type="text" name="search" value="{{ current_search }}" placeholder="Найти..."
-                oninput="clearTimeout(this.delay); this.delay = setTimeout(() => this.form.submit(), 500);">
-        </div>
-
-        <div>
-            <label>Скидка:</label><br>
-            <select name="discount_range" onchange="this.form.submit()">
-                <option value="">Все скидки</option>
-                <option value="0-12.99" {% if current_discount_range == "0-12.99" %}selected{% endif %}>0-12.99%</option>
-                <option value="13-30" {% if current_discount_range == "13-30" %}selected{% endif %}>13-30%</option>
-                <option value="30-100" {% if current_discount_range == "30-100" %}selected{% endif %}>30-100%</option>
-            </select>
-        </div>
-
-        <div>
-            <label>Сортировка:</label><br>
-            <select name="sort" onchange="this.form.submit()">
-                <option value="">Без сортировки</option>
-                <option value="quantity_asc" {% if current_sort == "quantity_asc" %}selected{% endif %}>Кол-во: по возрастанию</option>
-                <option value="quantity_desc" {% if current_sort == "quantity_desc" %}selected{% endif %}>Кол-во: по убыванию</option>
-                <option value="price_asc" {% if current_sort == "price_asc" %}selected{% endif %}>Цена: по возрастанию</option>
-                <option value="price_desc" {% if current_sort == "price_desc" %}selected{% endif %}>Цена: по убыванию</option>
-                <option value="discount_asc" {% if current_sort == "discount_asc" %}selected{% endif %}>Скидка: по возрастанию</option>
-                <option value="discount_desc" {% if current_sort == "discount_desc" %}selected{% endif %}>Скидка: по убыванию</option>
-            </select>
-        </div>
-
-        {% if role_name == 'admin' or role_name == 'manager' %}
-        <div class="actions-right">
-            <a href="{% url 'order_list' %}" class="btn secondary-btn">Заказы</a>
-        </div>
-        {% endif %}
-        {% if role_name == 'admin' %}
-        <div class="actions-right">
-            <a href="{% url 'product_create' %}" class="btn">Добавить товар</a>
-        </div>
-        {% endif %}
-    </form>
-</div>
-<div>
-    {% for product in products %}
-    <div class="product-card 
-        {% if product.discount > 15 %}sale{% endif %}
-        {% if product.quantity == 0 %}out-of-stock{% endif %}">
-        {% if product.photo %}
-        <img src="{{ product.photo.url }}" class="image" alt="{{ product.name }}">
-        {% else %}
-        <img src="{% static 'images/picture.svg' %}" class="image" alt="Заглушка">
-        {% endif %}
-        <div class="details">
-            <strong>{{ product.category }} | {{ product.name }}</strong>
-            <br />
-            Описание товара: {{ product.description }}
-            <br />
-            Производитель: {{ product.manufacturer }}
-            <br />
-            Поставщик: {{ product.supplier.name }}
-            <br />
-            {% if product.discount > 0 %}
-            Цена: <span class="old-price">{{ product.price }}</span> {{ product.final_price|floatformat:2 }} руб.
-            {% else %}
-            Цена: {{ product.price }} руб.
-            {% endif %}
-            <br />
-            Единица измерения: {{ product.unit }}
-            <br />
-            Количество на складе: {{ product.quantity }}
-            {% if role_name == "admin" %}
-            <br><a href="{% url 'product_edit' product.id %}">Редактировать</a>
-            |
-            <a href="{% url 'product_delete' product.id %}">Удалить</a>
-            {% endif %}
-        </div>
-        <div class="sale">{{ product.discount }}%</div>
+<form method="get" id="filter-form" class="filters-row" onsubmit="return false;">
+    <div>
+        <label>Поиск:</label><br>
+        <input type="text" name="search" value="{{ current_search }}" placeholder="Найти..."
+            oninput="onSearchInput()">
     </div>
-    {% empty %}
-    <p>Товары не найдены.</p>
-    {% endfor %}
+
+    <div>
+        <label>Скидка:</label><br>
+        <select name="discount_range" onchange="updateFilters()">
+            <option value="">Все скидки</option>
+            <option value="0-12.99" {% if current_discount_range == "0-12.99" %}selected{% endif %}>0-12.99%</option>
+            <option value="13-30" {% if current_discount_range == "13-30" %}selected{% endif %}>13-30%</option>
+            <option value="30-100" {% if current_discount_range == "30-100" %}selected{% endif %}>30-100%</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Сортировка:</label><br>
+        <select name="sort" onchange="updateFilters()">
+            <option value="">Без сортировки</option>
+            <option value="quantity_asc" {% if current_sort == "quantity_asc" %}selected{% endif %}>Кол-во: по возрастанию</option>
+            <option value="quantity_desc" {% if current_sort == "quantity_desc" %}selected{% endif %}>Кол-во: по убыванию</option>
+            <option value="price_asc" {% if current_sort == "price_asc" %}selected{% endif %}>Цена: по возрастанию</option>
+            <option value="price_desc" {% if current_sort == "price_desc" %}selected{% endif %}>Цена: по убыванию</option>
+            <option value="discount_asc" {% if current_sort == "discount_asc" %}selected{% endif %}>Скидка: по возрастанию</option>
+            <option value="discount_desc" {% if current_sort == "discount_desc" %}selected{% endif %}>Скидка: по убыванию</option>
+        </select>
+    </div>
+</form>
+
+<div class="filters-actions">
+    {% if role_name == 'admin' or role_name == 'manager' %}
+    <a href="{% url 'order_list' %}" class="btn secondary-btn">Заказы</a>
+    {% endif %}
+    {% if role_name == 'admin' %}
+    <a href="{% url 'product_create' %}" class="btn">Добавить товар</a>
+    {% endif %}
 </div>
+
+<div id="products-wrapper">
+    {% include 'partials/products_wrapper.html' %}
+</div>
+
+<script>
+let searchTimeout;
+
+function onSearchInput() {
+    clearTimeout(searchTimeout);
+    searchTimeout = setTimeout(updateFilters, 500);
+}
+
+function updateFilters() {
+    const form = document.getElementById('filter-form');
+    const formData = new FormData(form);
+    const searchParams = new URLSearchParams(formData).toString();
+    const url = `${window.location.pathname}?${searchParams}`;
+
+    fetch(url)
+        .then(response => response.text())
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const newContent = doc.getElementById('products-wrapper').innerHTML;
+            document.getElementById('products-wrapper').innerHTML = newContent;
+            window.history.pushState({}, '', url);
+        })
+        .catch(err => console.error('Ошибка фильтрации:', err));
+}
+</script>
 {% endblock %}

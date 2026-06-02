@@ -8,6 +8,49 @@
     <form method="post" class="form-grid">
         {% csrf_token %}
         {{ form.as_p }}
+
+        <h3>Позиции заказа</h3>
+        {{ formset.management_form }}
+        {% if formset.non_form_errors %}
+        <div class="error-box">
+            {% for error in formset.non_form_errors %}
+            {{ error }}
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <table class="order-items-table">
+            <thead>
+                <tr>
+                    <th>Товар</th>
+                    <th>Количество</th>
+                    <th>Удалить</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item_form in formset %}
+                <tr>
+                    <td>
+                        {{ item_form.product }}
+                        {% for error in item_form.product.errors %}
+                        <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {{ item_form.count }}
+                        {% for error in item_form.count.errors %}
+                        <div class="field-error">{{ error }}</div>
+                        {% endfor %}
+                    </td>
+                    <td>
+                        {% if item_form.DELETE %}{{ item_form.DELETE }} удалить{% endif %}
+                        {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
         <div class="actions-row">
             <button type="submit" class="btn">Сохранить</button>
             <a href="{% url 'order_list' %}" class="btn secondary-btn">Отмена</a>
