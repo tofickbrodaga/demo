@@ -1,15 +1,15 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Авторизация - ООО «Говно»{% endblock %}
+{% block title %}Авторизация - ООО «ВелосипедДрайв»{% endblock %}
 {% block h1 %}Вход в систему{% endblock %}
 
 {% block content %}
-<div>
-    <form method="post">
+<div class="panel">
+    <form method="post" class="form-grid">
         {% csrf_token %}
         {% if form.errors %}
-        <div style="color: red;">
+        <div class="error-box">
             {% for field in form %}
             {% for error in field.errors %}
             {{ error }}
@@ -20,10 +20,9 @@
             {% endfor %}
         </div>
         {% endif %}
-
-       {{form}}
+        {{ form.as_p }}
+        <button type="submit" class="btn">Войти</button>
     </form>
-    
-    <a href="{% url 'product_list' %}">Войти как гость</a>
+    <a href="{% url 'product_list' %}" class="btn secondary-btn">Войти как гость</a>
 </div>
 {% endblock %}

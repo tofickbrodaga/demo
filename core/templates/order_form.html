@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+
+{% block title %}Заказ{% endblock %}
+{% block h1 %}{% if object %}Редактирование заказа{% else %}Добавление заказа{% endif %}{% endblock %}
+
+{% block content %}
+<div class="panel">
+    <form method="post" class="form-grid">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="actions-row">
+            <button type="submit" class="btn">Сохранить</button>
+            <a href="{% url 'order_list' %}" class="btn secondary-btn">Отмена</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,13 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Список товаров - ООО «Говно»{% endblock %}
+{% block title %}Список товаров - ООО «ВелосипедДрайв»{% endblock %}
 {% block h1 %}Каталог товаров{% endblock %}
 
 {% block content %}
-{% if user.role.name == "admin" or user.role.name == "manager" %}
 <div>
-    <form method="get" style="display: flex;">
+    <form method="get" class="filters-row">
         <div>
             <label>Поиск:</label><br>
             <input type="text" name="search" value="{{ current_search }}" placeholder="Найти..."
@@ -15,44 +14,40 @@
         </div>
 
         <div>
-            <label>Поставщик:</label><br>
-            <select name="supplier" onchange="this.form.submit()">
-                <option value="all">Все поставщики</option>
-                {% for s in suppliers %}
-                <option value="{{ s.id }}" {% if current_supplier == s.id|stringformat:"i" %}selected{% endif %}>{{ s.name
-                    }}</option>
-                {% endfor %}
+            <label>Скидка:</label><br>
+            <select name="discount_range" onchange="this.form.submit()">
+                <option value="">Все скидки</option>
+                <option value="0-12.99" {% if current_discount_range == "0-12.99" %}selected{% endif %}>0-12.99%</option>
+                <option value="13-30" {% if current_discount_range == "13-30" %}selected{% endif %}>13-30%</option>
+                <option value="30-100" {% if current_discount_range == "30-100" %}selected{% endif %}>30-100%</option>
             </select>
         </div>
 
         <div>
-            <label>Сортировка (кол-во):</label><br>
+            <label>Сортировка:</label><br>
             <select name="sort" onchange="this.form.submit()">
                 <option value="">Без сортировки</option>
-                <option value="asc" {% if current_sort == "asc" %}selected{% endif %}>По возрастанию</option>
-                <option value="desc" {% if current_sort == "desc" %}selected{% endif %}>По убыванию</option>
+                <option value="quantity_asc" {% if current_sort == "quantity_asc" %}selected{% endif %}>Кол-во: по возрастанию</option>
+                <option value="quantity_desc" {% if current_sort == "quantity_desc" %}selected{% endif %}>Кол-во: по убыванию</option>
+                <option value="price_asc" {% if current_sort == "price_asc" %}selected{% endif %}>Цена: по возрастанию</option>
+                <option value="price_desc" {% if current_sort == "price_desc" %}selected{% endif %}>Цена: по убыванию</option>
+                <option value="discount_asc" {% if current_sort == "discount_asc" %}selected{% endif %}>Скидка: по возрастанию</option>
+                <option value="discount_desc" {% if current_sort == "discount_desc" %}selected{% endif %}>Скидка: по убыванию</option>
             </select>
         </div>
 
-
-        {% comment %}
-        {% if user.role.name == 'admin' or user.role.name == 'manager' %}
-        <div style="margin-left: 10px;">
-            <a href="{% url 'order_list' %}" class="btn" style="background-color: #5bc0de;">Заказы</a>
+        {% if role_name == 'admin' or role_name == 'manager' %}
+        <div class="actions-right">
+            <a href="{% url 'order_list' %}" class="btn secondary-btn">Заказы</a>
         </div>
         {% endif %}
-        {% endcomment %}
-
-
-        {% if user.role.name == 'admin' %}
-        <div style="margin-left: auto;">
+        {% if role_name == 'admin' %}
+        <div class="actions-right">
             <a href="{% url 'product_create' %}" class="btn">Добавить товар</a>
         </div>
         {% endif %}
     </form>
-
 </div>
-{% endif %}
 <div>
     {% for product in products %}
     <div class="product-card 
@@ -61,7 +56,7 @@
         {% if product.photo %}
         <img src="{{ product.photo.url }}" class="image" alt="{{ product.name }}">
         {% else %}
-        <img src="{% static 'images/picture.png' %}" class="image" alt="Заглушка">
+        <img src="{% static 'images/picture.svg' %}" class="image" alt="Заглушка">
         {% endif %}
         <div class="details">
             <strong>{{ product.category }} | {{ product.name }}</strong>
@@ -81,8 +76,10 @@
             Единица измерения: {{ product.unit }}
             <br />
             Количество на складе: {{ product.quantity }}
-            {% if user.role.name == "admin" %}
-            <br><a href="{% url 'product_edit' product.id %}">Редактировать товар</a>
+            {% if role_name == "admin" %}
+            <br><a href="{% url 'product_edit' product.id %}">Редактировать</a>
+            |
+            <a href="{% url 'product_delete' product.id %}">Удалить</a>
             {% endif %}
         </div>
         <div class="sale">{{ product.discount }}%</div>

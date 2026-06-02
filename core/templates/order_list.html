@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Список заказов{% endblock %}
+{% block h1 %}Список заказов{% endblock %}
+
+{% block content %}
+<div class="actions-row">
+    <a href="{% url 'product_list' %}" class="btn secondary-btn">К товарам</a>
+    {% if role_name == 'admin' %}
+    <a href="{% url 'order_create' %}" class="btn">Добавить заказ</a>
+    {% endif %}
+</div>
+
+<div>
+    {% for order in orders %}
+    <div class="panel">
+        <div><strong>Заказ №{{ order.id }}</strong></div>
+        <div>Дата оформления: {{ order.order_date }}</div>
+        <div>Дата доставки: {{ order.delivery_date }}</div>
+        <div>Пункт выдачи: {{ order.pickup_point.address }}</div>
+        <div>Клиент: {{ order.client_name|default:"-" }}</div>
+        <div>Код получения: {{ order.pickup_code }}</div>
+        <div>Статус: {{ order.status }}</div>
+        <div>Позиции:
+            {% for item in order.items.all %}
+                {{ item.product.name }} ({{ item.count }}){% if not forloop.last %}, {% endif %}
+            {% empty %}
+                нет позиций
+            {% endfor %}
+        </div>
+        {% if role_name == 'admin' %}
+        <div class="actions-row">
+            <a href="{% url 'order_edit' order.id %}">Редактировать</a>
+            <a href="{% url 'order_delete' order.id %}">Удалить</a>
+        </div>
+        {% endif %}
+    </div>
+    {% empty %}
+    <p>Заказов нет.</p>
+    {% endfor %}
+</div>
+{% endblock %}
