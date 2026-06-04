@@ -1,57 +1,39 @@
 {% load static %}
-<table class="product-table">
-    <thead>
-        <tr>
-            <th>Фото</th>
-            <th>Артикул</th>
-            <th>Наименование</th>
-            <th>Категория</th>
-            <th>Производитель</th>
-            <th>Поставщик</th>
-            <th>Цена</th>
-            <th>Скидка</th>
-            <th>Кол-во</th>
-            {% if role_name == "admin" %}
-            <th>Действия</th>
-            {% endif %}
-        </tr>
-    </thead>
-    <tbody>
-        {% for product in products %}
-        <tr class="{% if product.discount > 15 %}discount-high{% endif %} {% if product.quantity == 0 %}out-of-stock{% endif %}">
-            <td>
-                {% if product.photo %}
-                <img src="{{ product.photo.url }}" width="50" height="33" alt="{{ product.name }}">
-                {% else %}
-                <img src="{% static 'images/picture.svg' %}" width="50" height="33" alt="Заглушка">
-                {% endif %}
-            </td>
-            <td>{{ product.article }}</td>
-            <td>{{ product.name|truncatechars:50 }}</td>
-            <td>{{ product.category }}</td>
-            <td>{{ product.manufacturer }}</td>
-            <td>{{ product.supplier.name }}</td>
-            <td>
-                {% if product.discount > 0 %}
-                <span class="old-price">{{ product.price }}</span>
-                <span class="new-price">{{ product.final_price|floatformat:2 }}</span>
-                {% else %}
-                {{ product.price }}
-                {% endif %}
-            </td>
-            <td>{{ product.discount }}%</td>
-            <td>{{ product.quantity }}</td>
-            {% if role_name == "admin" %}
-            <td>
-                <a href="{% url 'product_edit' product.id %}" class="btn">Редактировать</a>
-                <a href="{% url 'product_delete' product.id %}" class="btn">Удалить</a>
-            </td>
-            {% endif %}
-        </tr>
-        {% empty %}
-        <tr>
-            <td colspan="{% if role_name == 'admin' %}10{% else %}9{% endif %}">Товары не найдены.</td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+{% for product in products %}
+<div class="product-card
+    {% if product.discount > 15 %}sale{% endif %}
+    {% if product.quantity == 0 %}out-of-stock{% endif %}">
+    {% if product.photo %}
+    <img src="{{ product.photo.url }}" class="image" alt="{{ product.name }}">
+    {% else %}
+    <img src="{% static 'images/picture.svg' %}" class="image" alt="Заглушка">
+    {% endif %}
+    <div class="details">
+        <strong>{{ product.category }} | {{ product.name }}</strong>
+        <br />
+        Описание товара: {{ product.description }}
+        <br />
+        Производитель: {{ product.manufacturer }}
+        <br />
+        Поставщик: {{ product.supplier.name }}
+        <br />
+        {% if product.discount > 0 %}
+        Цена: <span class="old-price">{{ product.price }}</span> {{ product.final_price|floatformat:2 }} руб.
+        {% else %}
+        Цена: {{ product.price }} руб.
+        {% endif %}
+        <br />
+        Единица измерения: {{ product.unit }}
+        <br />
+        Количество на складе: {{ product.quantity }}
+        {% if role_name == "admin" %}
+        <br><a href="{% url 'product_edit' product.id %}">Редактировать</a>
+        |
+        <a href="{% url 'product_delete' product.id %}">Удалить</a>
+        {% endif %}
+    </div>
+    <div class="sale">{{ product.discount }}%</div>
+</div>
+{% empty %}
+<p>Товары не найдены.</p>
+{% endfor %}

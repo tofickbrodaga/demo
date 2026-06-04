@@ -92,39 +92,49 @@ body {
   font-family: Arial, sans-serif;
 }
 
-.product-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-family: Arial, sans-serif;
+.product-card {
+  border: solid black 2px;
+  display: flex;
+  padding: 10px;
+  margin-bottom: 12px;
+  background-color: #ffffff;
 }
 
-.product-table th,
-.product-table td {
-  border: 1px solid #000000;
-  padding: 8px;
-  text-align: left;
+.product-card.sale {
+  background-color: #2e8b57;
 }
 
-.product-table th {
-  background-color: #7fff00;
+.product-card.out-of-stock {
+  background-color: #d3d3d3;
 }
 
-.product-table tr.discount-high {
-  background-color: #2e8b57 !important;
+.product-card .image {
+  width: 220px;
+  max-height: 220px;
+  object-fit: contain;
+  border: 2px gray solid;
 }
 
-.product-table tr.out-of-stock {
-  background-color: #d3d3d3 !important;
+.product-card .details {
+  flex: 1;
+  border: solid black 1px;
+  margin: 0 10px;
+  padding: 5px;
+}
+
+.product-card .sale {
+  border: solid black 1px;
+  font-weight: bold;
+  font-size: x-large;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 90px;
 }
 
 .old-price {
   text-decoration: line-through;
   color: red;
-}
-
-.new-price {
-  color: #000000;
-  font-weight: bold;
 }
 
 .order-items-table {
